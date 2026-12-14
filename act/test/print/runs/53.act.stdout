@@ -1,0 +1,21 @@
+defproc tst_32_4 ();
+
+defproc tst_32_4 ()
+{
+
+/* instances */
+int<8> r;
+int<1> i;
+int<8> a[2];
+
+/* connections */
+chp {
+a[0]:=0x0;a[1]:=0x0;i:=0x0;r:=i=0 ? a[0] : a[1];log("got ",r)
+}
+}
+
+
+/* instances */
+tst_32_4 x;
+
+/* connections */

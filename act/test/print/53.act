@@ -1,0 +1,13 @@
+template<pint N> defproc tst() {
+  int<8> a[N];
+  int<1> i;
+  int<8> r;
+  chp {
+    (; k : N : a[k] := 0);
+    i := 0;
+    r := a[i];
+    log ("got ", r)
+  }
+}
+
+tst<2> x;

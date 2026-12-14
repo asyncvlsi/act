@@ -3470,12 +3470,18 @@ static void chp_update_dynarray_expr (Expr *e, Scope *s)
 	}
 
 	if (type_arr->size() == 1) {
+	  /* just pick the fixed element */
 	  Arraystep *as = type_arr->stepper();
 	  Array *xa = as->toArray ();
-	  Expr *cmp = _create_match_expr (id->arrayInfo(), xa);
-	  *e = *cmp;
-	  FREE (cmp);
+	  ActId *tmpid;
+	  tmpid = id->Clone ();
+	  Assert (tmpid->arrayInfo(), "What?");
+	  delete tmpid->arrayInfo();
+	  tmpid->setArray (xa);
+	  Expr *tmpe = (orig_type == E_VAR ?
+			act_expr_var (tmpid) : act_expr_probe (tmpid));
 	  delete as;
+	  *e = *tmpe;
 	  return;
 	}
 
