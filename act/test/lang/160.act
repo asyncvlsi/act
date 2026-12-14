@@ -1,0 +1,10 @@
+defproc test()
+{
+  int x, y;
+
+  chp {
+    x := (y >> 3){3}
+  }
+}
+
+test t;

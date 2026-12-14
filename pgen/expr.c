@@ -692,8 +692,8 @@ static Expr *W (void)
 	    bf->u.e.l = e;
 	    bf->u.e.r = newexpr ();
 	    bf->u.e.r->type = E_BITFIELD;
-	    bf->u.e.r->u.e.l = f;
-	    bf->u.e.r->u.e.r = NULL;
+	    bf->u.e.r->u.e.l = NULL;
+	    bf->u.e.r->u.e.r = f;
 	    POP (Tl);
 	    e = bf;
             file_setflags (Tl, flg);
