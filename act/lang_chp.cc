@@ -1204,11 +1204,23 @@ static Expr *_chp_fix_nnf (Expr *e, int invert)
     break;
 
   case E_TRUE:
-    if (invert) e->type = E_FALSE;
+    if (invert) {
+      Expr tmp;
+      tmp.type = E_FALSE;
+      tmp.u.e.l = NULL;
+      tmp.u.e.r = NULL;
+      e = TypeFactory::NewExpr (&tmp);
+    }
     break;
     
   case E_FALSE:
-    if (invert) e->type = E_TRUE;
+    if (invert) {
+      Expr tmp;
+      tmp.type = E_TRUE;
+      tmp.u.e.l = NULL;
+      tmp.u.e.r = NULL;
+      e = TypeFactory::NewExpr (&tmp);
+    }
     break;
 
   case E_CONCAT:

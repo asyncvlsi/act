@@ -1,0 +1,43 @@
+defproc eg_3t_4 ();
+defproc test ();
+defproc eg_3f_4 ();
+
+defproc eg_3t_4 ()
+{
+
+/* instances */
+bool x;
+
+/* connections */
+chp {
+x:=false;log("A = ",true);[false&~x -> x:=true [] else -> skip]
+}
+}
+
+defproc test ()
+{
+
+/* instances */
+eg_3t_4 a;
+eg_3f_4 b;
+
+/* connections */
+}
+
+defproc eg_3f_4 ()
+{
+
+/* instances */
+bool x;
+
+/* connections */
+chp {
+x:=false;log("A = ",false);[~x -> x:=true [] else -> skip]
+}
+}
+
+
+/* instances */
+test t;
+
+/* connections */

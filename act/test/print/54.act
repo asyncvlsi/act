@@ -1,0 +1,18 @@
+template<pbool A>
+defproc eg()
+{
+  bool x;
+  chp {
+    x:=false;
+    log ("A = ",  A);
+    [ ~(A|x) -> x:=true [] else -> skip ]
+  }
+}
+
+defproc test()
+{
+   eg<false> b;
+   eg<true> a;
+}
+
+test t;
