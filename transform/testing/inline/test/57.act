@@ -1,0 +1,12 @@
+deftype my_struct (
+  int<0> z;
+  int<4> x
+);
+
+defproc test ()
+{
+  my_struct s;
+  chp {
+    s := my_struct(0)
+  }
+}

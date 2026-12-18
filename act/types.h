@@ -1527,6 +1527,13 @@ class Data : public UserDef {
   */
   int getStructOffset (ActId *field, int *sz, InstType **rit = NULL);
 
+  /**
+   * Returns the type for the "idx" element in the flattened view of
+   * the structure. Returns NULL if idx is out of range
+   * @param idx is the index into the structure fields
+   * @return type or NULL
+   */
+  Type *getStructType (int idx);
 
   /**
    * Returns offset of field within the structure, separating the

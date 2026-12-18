@@ -328,11 +328,19 @@ _lookup_binding (act_inline_table *Hs,
 	    for (int i=0; i < sz; i++) {
 	      rv.u.arr[i] = bval.u.arr[array_off*sz + i];
 	      if (err && (rv.u.arr[i] == NULL)) {
-		act_error_ctxt (stderr);
-		fprintf (stderr, "Access to `%s", name);
-		deref->Print (stderr);
-		fprintf (stderr, "'; field %d has NULL binding.\n", i);
-		fatal_error ("Uninitialized fields for `%s'.", name);
+		Data *d = dynamic_cast<Data *> (it->BaseType());
+		Assert (d, "What?");
+		Type *tmp = d->getStructType (i);
+		if (tmp && TypeFactory::totBitWidth (tmp) == 0) {
+		  rv.u.arr[i] = const_expr ((long)0);
+		}
+		else {
+		  act_error_ctxt (stderr);
+		  fprintf (stderr, "Access to `%s", name);
+		  deref->Print (stderr);
+		  fprintf (stderr, "'; field %d has NULL binding.\n", i);
+		  fatal_error ("Uninitialized fields for `%s'.", name);
+		}
 	      }
 	    }
 	  }
@@ -369,6 +377,23 @@ _lookup_binding (act_inline_table *Hs,
 	    rv.u.arr[i] = bval.u.arr[i];
 	    if (err) {
 	      if (rv.u.arr[i] == NULL) {
+		int ii;
+		if (array_sz != -1) {
+		  ii = i % bval.array_sz;
+		}
+		else {
+		  ii = i;
+		}
+		/* if "it" is zero bitwidth, nothing to do worry about */
+		if (TypeFactory::totBitWidth (it) == 0) continue;
+		if (TypeFactory::isStructure (it)) {
+		  Data *d = dynamic_cast<Data *> (it->BaseType());
+		  Type *tmp = d->getStructType (ii);
+		  if (tmp && TypeFactory::totBitWidth (tmp) == 0) {
+		    rv.u.arr[i] = const_expr ((long)0);
+		    continue;
+		  }
+		}
 		act_error_ctxt (stderr);
 		fatal_error ("Found NULL binding for `%s': certain fields are undefined.", name);
 	      }

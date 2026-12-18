@@ -2642,6 +2642,48 @@ int Data::getStructOffset (ActId *field, int *sz, InstType **rit)
   return -1;
 }
 
+/*
+  Flat access of types
+*/
+Type *Data::getStructType (int offset)
+{
+  Assert (TypeFactory::isStructure (this), "What?");
+  
+  for (int i=0; i < getNumPorts(); i++) {
+    InstType *it = getPortType (i);
+    int field_sz = 1;
+    int num;
+
+    if (it->arrayInfo()) {
+      num = it->arrayInfo()->size();
+    }
+    else {
+      num = 1;
+    }
+    
+    /* compute the size of the field in terms of # of values */
+    if (TypeFactory::isStructure (it)) {
+      Data *xd = dynamic_cast<Data *> (it->BaseType());
+      int nb, ni;
+      xd->getStructCount (&nb, &ni);
+      field_sz = nb + ni;
+
+      if (offset < num*field_sz) {
+	offset = offset % field_sz;
+	return xd->getStructType (offset);
+      }
+    }
+    else {
+      if (offset < num) {
+	return it->BaseType();
+      }
+    }
+    offset -= num*field_sz;
+  }
+  return NULL;
+}
+
+
 ActId **Data::getStructFields (int **types)
 {
   Assert (TypeFactory::isStructure (this), "What?");

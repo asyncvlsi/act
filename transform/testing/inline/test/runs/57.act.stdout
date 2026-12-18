@@ -1,0 +1,27 @@
+deftype my_struct (int<0> z; int<4> x);
+defproc test ();
+
+deftype my_struct (int<0> z; int<4> x)
+{
+
+/* instances */
+
+/* connections */
+}
+
+defproc test ()
+{
+
+/* instances */
+my_struct s;
+
+/* connections */
+chp {
+s.z:=0;s.x:=int(int(0x0,4)>>0,4)
+}
+}
+
+
+/* instances */
+
+/* connections */
