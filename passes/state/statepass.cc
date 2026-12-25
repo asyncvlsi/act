@@ -1688,11 +1688,10 @@ int ActStatePass::globalBoolOffset (ActId *id)
    * nonProcSuffix() returns foo.bar. If bar is not the portlist, then 
    * we need to go down one more level to find the signal
    */
-  {
+  if (rest->Rest()) {
     InstType *it = loc->Lookup (rest->getName());
-    /* if this is called with any signal, it could fail */
     Assert (it, "What?");
-    if (rest->Rest() && TypeFactory::isProcessType (it)) {
+    if (TypeFactory::isProcessType (it)) {
       Process *tmp = dynamic_cast<Process *> (it->BaseType());
       Assert (tmp, "What?");
       if (!tmp->FindPort (rest->Rest()->getName())) {
@@ -1840,10 +1839,10 @@ int ActStatePass::checkIdExists (ActId *id)
    * nonProcSuffix() returns foo.bar. If bar is not the portlist, then 
    * we need to go down one more level to find the signal
    */
-  {
+  if (rest->Rest()) {
     InstType *it = loc->Lookup (rest->getName());
     Assert (it, "What?");
-    if (rest->Rest() && TypeFactory::isProcessType (it)) {
+    if (TypeFactory::isProcessType (it)) {
       Process *tmp = dynamic_cast<Process *> (it->BaseType());
       Assert (tmp, "What?");
       if (!tmp->FindPort (rest->Rest()->getName())) {
