@@ -20,13 +20,15 @@
 #-------------------------------------------------------------------------
 BINARY=test_statepass.$(EXT)
 REFRESH_BINARY=test_statepass_refresh.$(EXT)
+LOOKUP_BINARY=test_statepass_lookup.$(EXT)
 
-TARGETS=$(BINARY) $(REFRESH_BINARY)
+TARGETS=$(BINARY) $(REFRESH_BINARY) $(LOOKUP_BINARY)
 
 OBJS=main.o
 REFRESH_OBJS=refresh_main.o
+LOOKUP_OBJS=lookup_main.o
 
-SRCS=$(OBJS:.o=.cc) $(REFRESH_OBJS:.o=.cc)
+SRCS=$(OBJS:.o=.cc) $(REFRESH_OBJS:.o=.cc) $(LOOKUP_OBJS:.o=.cc)
 
 include $(VLSI_TOOLS_SRC)/scripts/Makefile.std
 
@@ -35,5 +37,8 @@ $(BINARY): $(LIB) $(OBJS) $(ACTPASSDEPEND)
 
 $(REFRESH_BINARY): $(LIB) $(REFRESH_OBJS) $(ACTPASSDEPEND)
 	$(CXX) $(CFLAGS) $(REFRESH_OBJS) -o $(REFRESH_BINARY) $(LIBACTPASS)
+
+$(LOOKUP_BINARY): $(LIB) $(LOOKUP_OBJS) $(ACTPASSDEPEND)
+	$(CXX) $(CFLAGS) $(LOOKUP_OBJS) -o $(LOOKUP_BINARY) $(LIBACTPASS)
 
 -include Makefile.deps

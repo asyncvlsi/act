@@ -1,0 +1,16 @@
+bool Reset, Unused;
+
+defproc leaf (bool a, y)
+{
+  prs {
+    Reset | a => y-
+  }
+}
+
+defproc top (bool a, y)
+{
+  bool reset_alias = Reset;
+  leaf u (a, y);
+}
+
+top circuit;
