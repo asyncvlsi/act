@@ -1611,7 +1611,7 @@ act_connection *ActStatePass::getConnFromOffset (stateinfo_t *si, int off, int t
 	  else if (v->ischan && (type == 2 || type == 3)) {
 	    return c;
 	  }
-	  else if (type == 0) {
+	  else if ((!v->isint && !v->ischan) && type == 0) {
 	    return c;
 	  }
 	  /*-- else continue searching --*/
@@ -1630,7 +1630,7 @@ act_connection *ActStatePass::getConnFromOffset (stateinfo_t *si, int off, int t
 	    *doff = 0;
 	    return c;
 	  }
-	  else if (type == 0) {
+	  else if (type == 0 && !dv->isint) {
 	    *doff = 0;
 	    return c;
 	  }
@@ -1651,7 +1651,7 @@ act_connection *ActStatePass::getConnFromOffset (stateinfo_t *si, int off, int t
 	  *doff = off - xb->i;
 	  return c;
 	}
-	else if (type == 0) {
+	else if (type == 0 && !dv->isint) {
 	  *doff = off - xb->i;
 	  return c;
 	}
