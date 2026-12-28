@@ -1,0 +1,20 @@
+defproc test_364_4 ();
+
+defproc test_364_4 ()
+{
+
+/* instances */
+int<128> y;
+int<1> c;
+
+/* connections */
+chp {
+c:=0x0;y:=c=0x1 ? 0x0000000000000000000000000000000ff0000000000000000 : 0x00000000000000000;log("y = ","%x",y)
+}
+}
+
+
+/* instances */
+test_364_4 tst;
+
+/* connections */

@@ -630,6 +630,56 @@ static void _populate_pstruct (ActNamespace *ns, Scope *s, unsigned int flags,
   }
 }
 
+static int _is_large_int (Expr *ce)
+{
+  if (ce->type == E_INT && ce->u.ival.v_extra) {
+    return 1;
+  }
+  return 0;
+}
+
+static int _is_large_int_eqzero (Expr *ce)
+{
+  if (ce->type == E_INT && ((BigInt *)ce->u.ival.v_extra)->isZero()) {
+    return 1;
+  }
+  return 0;
+}
+
+static int _is_large_int_eqone (Expr *ce)
+{
+  if (ce->type == E_INT && ((BigInt *)ce->u.ival.v_extra)->isOne()) {
+    return 1;
+  }
+  return 0;
+}
+
+/*
+  must be int or real; we know base equality holds;
+  note this is a query expression, so both types must be equal
+*/
+static int _equal_big_int (Expr *a, Expr *b)
+{
+  if (a->type == E_REAL && b->type == E_REAL) {
+    return 1;
+  }
+  if (a->type == E_INT && a->u.ival.v_extra &&
+      b->type == E_INT && b->u.ival.v_extra) {
+    if (*((BigInt *)a->u.ival.v_extra) ==
+	*((BigInt *)b->u.ival.v_extra)) {
+      return 1;
+    }
+    else {
+      return 0;
+    }
+  }
+  if (a->type == E_INT && b->type == E_INT && 
+      !a->u.ival.v_extra && !b->u.ival.v_extra) {
+    return 1;
+  }
+  /* something fishy; don't simplify */
+  return 0;
+}  
 
 static Expr *_expr_expand (int *width, Expr *e,
 			   ActNamespace *ns, Scope *s, unsigned int flags)
@@ -1643,11 +1693,13 @@ static Expr *_expr_expand (int *width, Expr *e,
 	ce = ret->u.e.r;
 	re = ret->u.e.l;
       }
-      if (e->type == E_PLUS && VAL(ce) == 0) {
+      if (e->type == E_PLUS && VAL(ce) == 0 &&
+	  (!_is_large_int (ce) || _is_large_int_eqzero (ce))) {
 	FREE (ret);
 	ret = re;
       }
-      else if (e->type == E_MINUS && VAL(ce) == 0) {
+      else if (e->type == E_MINUS && VAL(ce) == 0 &&
+	       (!_is_large_int (ce) || _is_large_int_eqzero (ce))) {
 	if (ce == ret->u.e.r) {
 	  FREE (ret);
 	  ret = re;
@@ -1658,7 +1710,8 @@ static Expr *_expr_expand (int *width, Expr *e,
 	  ret->u.e.r = NULL;
 	}
       }
-      else if (e->type == E_MULT && VAL(ce) == 0) {
+      else if (e->type == E_MULT && VAL(ce) == 0 &&
+	       (!_is_large_int (ce) || _is_large_int_eqzero (ce))) {
 	if (pc) {
 	  FREE (ret);
 	  ret = ce;
@@ -1668,11 +1721,13 @@ static Expr *_expr_expand (int *width, Expr *e,
 	  /* XXX: free re */
 	}
       }
-      else if (e->type == E_MULT && VAL(ce) == 1) {
+      else if (e->type == E_MULT && VAL(ce) == 1 &&
+	       (!_is_large_int (ce) || _is_large_int_eqone (ce))) {
 	FREE (ret);
 	ret = re;
       }
-      else if (e->type == E_DIV && VAL(ce) == 0 && (ce == ret->u.e.l)) {
+      else if (e->type == E_DIV && VAL(ce) == 0 && (ce == ret->u.e.l) &&
+	       (!_is_large_int (ce) || _is_large_int_eqzero (ce))) {
 	if (pc) {
 	  FREE (ret);
 	  ret = ce;
@@ -1682,11 +1737,13 @@ static Expr *_expr_expand (int *width, Expr *e,
 	  /* XXX: free re */
 	}
       }
-      else if (e->type == E_DIV && VAL(ce) == 1 && (ce == ret->u.e.r)) {
+      else if (e->type == E_DIV && VAL(ce) == 1 && (ce == ret->u.e.r) &&
+	       (!_is_large_int (ce) || _is_large_int_eqone (ce))) {
 	FREE (ret);
 	ret = re;
       }
-      else if (e->type == E_MOD && VAL(ce) == 0 && (ce == ret->u.e.l)) {
+      else if (e->type == E_MOD && VAL(ce) == 0 && (ce == ret->u.e.l) &&
+	       (!_is_large_int (ce) || _is_large_int_eqzero (ce))) {
 	if (pc) {
 	  FREE (ret);
 	  ret = ce;
@@ -1989,7 +2046,8 @@ static Expr *_expr_expand (int *width, Expr *e,
 	if ((tmp->u.e.l->type == E_TRUE && tmp->u.e.r->type == E_TRUE) ||
 	    (tmp->u.e.l->type == E_FALSE && tmp->u.e.r->type == E_FALSE) ||
 	    (NUMERIC(tmp->u.e.l) && NUMERIC(tmp->u.e.r) &&
-	     VAL(tmp->u.e.l) == VAL(tmp->u.e.r))) {
+	     VAL(tmp->u.e.l) == VAL(tmp->u.e.r) &&
+	     _equal_big_int (tmp->u.e.l, tmp->u.e.r))) {
 	  /* XXX need to free ret->u.e.l */
 	  FREE (ret);
 	  FREE (tmp);

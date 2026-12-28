@@ -1,0 +1,14 @@
+/* c is 0, so y should be 0 whatever the constant in the other branch is */
+template<pint SHIFT>
+defproc test ()
+{
+  int<128> y;
+  int<1> c;
+  chp {
+    c := 0;
+    y := (c = 1 ? int(0xff,128) << SHIFT : int(0,128));
+    log("y = ", "%x", y)
+  }
+}
+
+test<64> tst;

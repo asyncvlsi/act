@@ -157,6 +157,7 @@ public:
   void adjlen(int l) { _adjlen(l); }
   
   int isZero() const; //number is all zeros
+  int isOne() const;  //number is one
 
   static BigInt sscan(const char *s);
   
@@ -209,8 +210,6 @@ private:
   void _div (BigInt &b, int func);  //0 - div, 1 - rem
 
   void signExtend ();
-
-  int isOne() const;  //number is one
 
   void expandSpace(int amt); // expand bitwidth b by # of bits
   void squeezeSpace(int amt); // reduce bitwidth by # of bits
