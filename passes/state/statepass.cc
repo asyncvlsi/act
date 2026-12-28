@@ -223,6 +223,11 @@ stateinfo_t *ActStatePass::countLocalState (Process *p)
     }
   }
 
+  /*
+    bool_count = # of dynamic bools
+    chp_count  = # of dynamic ints
+  */
+
   phash_iter_init (b->cH, &iter);
   while ((hb = phash_iter_next (b->cH, &iter))) {
     act_booleanized_var_t *v = (act_booleanized_var_t *)hb->v;
@@ -243,7 +248,7 @@ stateinfo_t *ActStatePass::countLocalState (Process *p)
 	alt_port.addBool();
       }
     }
-    
+
     if (!v->used && v->usedchp && !v->isglobal) {
       /* variables that are used in chp that are not used in the
 	 booleanized version */
@@ -262,6 +267,11 @@ stateinfo_t *ActStatePass::countLocalState (Process *p)
       }
     }
   }
+
+  /*
+    bool_count = dynamic bools + used bools in prs, including boolports
+    chp_count =  dynamic ints + used chp vars, including chpports
+  */
 
   stateinfo_t *si;
   NEW (si, stateinfo_t);
@@ -283,6 +293,9 @@ stateinfo_t *ActStatePass::countLocalState (Process *p)
    */
   si->local.addBool (bool_count - si->ports.numBools());
 
+  // local bools are now all dynamic and static bools used. Not here
+  // are the local extra chp bools
+
   /* init for chp mode: bools, ints, chans; note that fractured ints
      are tracked as fractured ints. */
 
@@ -291,6 +304,7 @@ stateinfo_t *ActStatePass::countLocalState (Process *p)
 
   int nportchptot = si->ports.numCHPVars();
   int localchp = chp_count - nportchptot;
+  /* localchp = # of chp variables, incl. dynamic int */
 
 #if 0
   printf ("%s: start \n", p->getName());
@@ -417,6 +431,13 @@ stateinfo_t *ActStatePass::countLocalState (Process *p)
       }
     }
   }
+
+  /*
+    idx = index into bool state
+    chpidx = index into int state
+
+    dynamic bool/int/struct arrays have been allocated.
+  */
 
   hash_iter_init (cHtmp, &niter);
   while ((nb = hash_iter_next (cHtmp, &niter))) {
@@ -1043,7 +1064,8 @@ stateinfo_t *ActStatePass::countLocalState (Process *p)
 	  c_idx.addInt();
 	}
 	else {
-	  x->i = si->all.numBools() + c_idx.numCHPBools();
+	  /* extra chp bools are numbered after all the local bools */
+	  x->i = si->local.numBools() + c_idx.numCHPBools();
 	  c_idx.addCHPBool();
 	}
       }
