@@ -731,14 +731,15 @@ void BigInt::_add (const BigInt &b, int cin)
 
   if (len < b.len) {
     if (isDynamic()) {
+      int x = len;
       _adjlen (b.len);
-      for (i=len; i < b.len; i++) {
+      len = b.len;
+      for (i=x; i < b.len; i++) {
 	_setVal (i, 0);
         if (sa) {
 	  _setVal (i, ~getVal (i));
         }
       }
-      len = b.len;
       width = b.width;
     }
   } else if (b.len < len) {
@@ -845,16 +846,17 @@ BigInt &BigInt::operator-=(const BigInt &b)
   BigInt b_ext;
   if (len < b.len) {
     if (isDynamic()) {
+      int x = len;
       _adjlen (b.len);
-      for (i=len; i < b.len; i++) {
+      len = b.len;
+      for (i=x; i < b.len; i++) {
 	_setVal (i, 0);
         if (sa) {
 	  _setVal (i, ~getVal (i));
         }
       }
-      if (sa) {  signExtend(); }
       width = b.width;
-      len = b.len;
+      if (sa) {  signExtend(); }
     }
   } else if (b.len < len) {
     b_ext._adjlen (len-b.len);
@@ -865,8 +867,8 @@ BigInt &BigInt::operator-=(const BigInt &b)
         b_ext._setVal (i-b.len, ~b_ext.getVal (i-b.len));
       }
     }
-    if (sb) {  b_ext.signExtend(); }
     b_ext.width = width - b.len*BIGINT_BITS_ONE;
+    if (sb) {  b_ext.signExtend(); }
   }
 
   nb = (-b);
@@ -1193,8 +1195,10 @@ void BigInt::_div(BigInt &b, int func)
   if (isDynamic() == 0) {
     if (func == 0) {
       tmp_q.adjlen(len);
+      tmp_q.len = len;
     } else {
       tmp_r.adjlen(len);
+      tmp_r.len = len;
     }
   }
 
