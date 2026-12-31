@@ -12,10 +12,12 @@ OS=`$VLSI_TOOLS_SRC/scripts/getos`
 EXT=${ARCH}_${OS}
 if [ ! x$ACT_TEST_INSTALL = x ] || [ ! -f ../test_statepass.$EXT ]; then
   ACTTOOL=$ACT_HOME/bin/test_statepass
+  LOOKUP=$ACT_HOME/bin/test_statepass_lookup
   echo "testing installation"
 echo
 else
   ACTTOOL=../test_statepass.$EXT
+  LOOKUP=../test_statepass_lookup.$EXT
 fi
 check_echo=0
 myecho()
@@ -154,6 +156,14 @@ then
    fi
 fi
 
+
+if ! "$LOOKUP" lookup.act
+then
+   echo "State lookup test failed"
+   fail=$((fail + 1))
+else
+   echo "State lookup test passed"
+fi
 
 if [ $fail -ne 0 ]
 then
